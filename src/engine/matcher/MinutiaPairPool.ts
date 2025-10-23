@@ -1,0 +1,37 @@
+// Part of SourceAFIS for TypeScript: Port do SourceAFIS para TypeScript/Node.js
+
+import { MinutiaPair } from './MinutiaPair';
+
+export class MinutiaPairPool {
+  private pool: (MinutiaPair | null)[] = [null];
+  private pooled: number = 0;
+
+  allocate(): MinutiaPair {
+    if (this.pooled > 0) {
+      this.pooled--;
+      const pair = this.pool[this.pooled]!;
+      this.pool[this.pooled] = null;
+      return pair;
+    } else {
+      return new MinutiaPair();
+    }
+  }
+
+  release(pair: MinutiaPair): void {
+    if (this.pooled >= this.pool.length) {
+      const newPool = new Array(2 * this.pool.length).fill(null);
+      this.pool.forEach((p, i) => (newPool[i] = p));
+      this.pool = newPool;
+    }
+    
+    pair.probe = 0;
+    pair.candidate = 0;
+    pair.probeRef = 0;
+    pair.candidateRef = 0;
+    pair.distance = 0;
+    pair.supportingEdges = 0;
+    this.pool[this.pooled] = pair;
+    this.pooled++;
+  }
+}
+

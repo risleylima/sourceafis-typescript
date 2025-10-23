@@ -1,0 +1,39 @@
+# Source files
+src/
+tests/
+
+# Configuration
+tsconfig.json
+jest.config.js
+
+# Documentation (keep only README and LICENSE)
+CONTRIBUTING.md
+CHANGELOG.md
+
+# Test and development
+coverage/
+*.test.ts
+*.spec.ts
+
+# Scripts
+scripts/
+
+# Git
+.git/
+.gitignore
+
+# CI/CD
+.github/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Temporary
+tmp/
+temp/
+*.tmp
+
