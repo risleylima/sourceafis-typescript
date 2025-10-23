@@ -7,158 +7,97 @@ import { DoubleAngle } from '../../primitives/DoubleAngle';
 import { FloatAngle } from '../../primitives/FloatAngle';
 import { TemplateResolution } from '../TemplateResolution';
 import { TemplateCodec, ExceptionHandler } from '../TemplateCodec';
+import { 
+  Ansi378v2009Am1Template,
+  Ansi378v2009Am1Fingerprint,
+  Ansi378v2009Am1Minutia,
+  Ansi378v2009Am1MinutiaType as IoMinutiaType
+} from '../extensions';
 
 /**
  * Codec para formato ANSI INCITS 378-2009 Amendment 1
- * Idêntico ao 2009 base com pequenas diferenças
+ * REFATORADO para usar Ansi378v2009Am1Template (idêntico ao Java)
  */
 export class Ansi378v2009Am1Codec extends TemplateCodec {
   encode(templates: FeatureTemplate[]): Buffer {
-    const buffers: Buffer[] = [];
-    
-    // Magic + Version
-    buffers.push(Buffer.from('FMR\0', 'ascii'));
-    buffers.push(Buffer.from(' 030', 'ascii')); // Version 030 para AM1
-    
-    const lengthBuffer = Buffer.alloc(4);
-    buffers.push(lengthBuffer);
-    
-    buffers.push(Buffer.from([0x00, 0x00, 0x00, 0x00])); // CBEFF
-    buffers.push(Buffer.from([0x00, 0x00])); // Scanner
-    buffers.push(Buffer.from([templates.length, 0x00])); // Views + reserved
-    
-    for (let i = 0; i < templates.length; i++) {
-      buffers.push(this.encodeFingerprint(i, templates[i]));
-    }
-    
-    const result = Buffer.concat(buffers);
-    result.writeUInt32BE(result.length, 8);
-    
-    return result;
+    const iotemplate = new Ansi378v2009Am1Template();
+    iotemplate.fingerprints = templates.map((template, index) => 
+      Ansi378v2009Am1Codec.encodeFingerprint(index, template)
+    );
+    return iotemplate.toByteArray();
   }
 
-  decode(serialized: Buffer, _handler: ExceptionHandler): FeatureTemplate[] {
-    let offset = 0;
-    
-    // Skip magic, version, length, CBEFF, equipment
-    offset += 4 + 4 + 4 + 4 + 2;
-    
-    // View count
-    const viewCount = serialized.readUInt8(offset);
-    offset += 1;
-    
-    // Reserved
-    offset += 1;
-    
-    const templates: FeatureTemplate[] = [];
-    for (let i = 0; i < viewCount; i++) {
-      const { template, newOffset } = this.decodeFingerprint(serialized, offset);
-      templates.push(template);
-      offset = newOffset;
-    }
-    
-    return templates;
+  decode(serialized: Buffer, handler: ExceptionHandler): FeatureTemplate[] {
+    const iotemplate = Ansi378v2009Am1Template.decode(serialized, handler);
+    return iotemplate.fingerprints.map(fp => Ansi378v2009Am1Codec.decodeFingerprint(fp));
   }
 
-  private encodeFingerprint(view: number, template: FeatureTemplate): Buffer {
+  private static encodeFingerprint(offset: number, template: FeatureTemplate): Ansi378v2009Am1Fingerprint {
     const resolution = Math.round(500 / 2.54);
-    const buffers: Buffer[] = [];
-    
-    buffers.push(Buffer.from([view, 0x00, 0x00, 100]));
-    
-    const sizeBuffer = Buffer.alloc(4);
-    sizeBuffer.writeUInt16BE(template.size.x, 0);
-    sizeBuffer.writeUInt16BE(template.size.y, 2);
-    buffers.push(sizeBuffer);
-    
-    const resBuffer = Buffer.alloc(4);
-    resBuffer.writeUInt16BE(resolution, 0);
-    resBuffer.writeUInt16BE(resolution, 2);
-    buffers.push(resBuffer);
-    
-    buffers.push(Buffer.from([template.minutiae.length, 0x00]));
-    
-    for (const minutia of template.minutiae) {
-      buffers.push(this.encodeMinutia(minutia));
-    }
-    
-    return Buffer.concat(buffers);
+    const iofingerprint = new Ansi378v2009Am1Fingerprint();
+    iofingerprint.view = offset;
+    iofingerprint.width = template.size.x;
+    iofingerprint.height = template.size.y;
+    iofingerprint.resolutionX = resolution;
+    iofingerprint.resolutionY = resolution;
+    iofingerprint.minutiae = template.minutiae.map(m => Ansi378v2009Am1Codec.encodeMinutia(m));
+    return iofingerprint;
   }
 
-  private decodeFingerprint(
-    data: Buffer,
-    offset: number
-  ): { template: FeatureTemplate; newOffset: number } {
-    offset += 4; // Skip position, view, impression, quality
-    
-    const width = data.readUInt16BE(offset);
-    offset += 2;
-    const height = data.readUInt16BE(offset);
-    offset += 2;
-    
-    const resX = data.readUInt16BE(offset);
-    offset += 2;
-    const resY = data.readUInt16BE(offset);
-    offset += 2;
-    
+  private static decodeFingerprint(iofingerprint: Ansi378v2009Am1Fingerprint): FeatureTemplate {
     const resolution = new TemplateResolution();
-    resolution.dpiX = resX * 2.54;
-    resolution.dpiY = resY * 2.54;
-    
-    const minutiaeCount = data.readUInt8(offset);
-    offset += 2; // Count + reserved
-    
-    const minutiae: FeatureMinutia[] = [];
-    for (let i = 0; i < minutiaeCount; i++) {
-      const { minutia, newOffset } = this.decodeMinutia(data, offset, resolution);
-      minutiae.push(minutia);
-      offset = newOffset;
+    resolution.dpiX = iofingerprint.resolutionX * 2.54;
+    resolution.dpiY = iofingerprint.resolutionY * 2.54;
+    return new FeatureTemplate(
+      resolution.decode(iofingerprint.width, iofingerprint.height),
+      iofingerprint.minutiae.map(m => Ansi378v2009Am1Codec.decodeMinutia(m, resolution))
+    );
+  }
+
+  private static encodeMinutia(minutia: FeatureMinutia): Ansi378v2009Am1Minutia {
+    const iominutia = new Ansi378v2009Am1Minutia();
+    iominutia.positionX = minutia.position.x;
+    iominutia.positionY = minutia.position.y;
+    iominutia.angle = Ansi378v2009Am1Codec.encodeAngle(minutia.direction);
+    iominutia.type = Ansi378v2009Am1Codec.encodeMinutiaType(minutia.type);
+    return iominutia;
+  }
+
+  private static decodeMinutia(iominutia: Ansi378v2009Am1Minutia, resolution: TemplateResolution): FeatureMinutia {
+    return new FeatureMinutia(
+      resolution.decode(iominutia.positionX, iominutia.positionY),
+      Ansi378v2009Am1Codec.decodeAngle(iominutia.angle),
+      Ansi378v2009Am1Codec.decodeMinutiaType(iominutia.type)
+    );
+  }
+
+  private static encodeAngle(angle: number): number {
+    return Math.ceil(DoubleAngle.complementary(angle) * DoubleAngle.INV_PI2 * 360 / 2) % 180;
+  }
+
+  private static decodeAngle(ioangle: number): number {
+    return FloatAngle.complementary(((2 * ioangle - 1 + 360) % 360) / 360.0 * FloatAngle.PI2);
+  }
+
+  private static encodeMinutiaType(type: MinutiaType): IoMinutiaType {
+    switch (type) {
+      case MinutiaType.ENDING:
+        return IoMinutiaType.ENDING;
+      case MinutiaType.BIFURCATION:
+        return IoMinutiaType.BIFURCATION;
+      default:
+        return IoMinutiaType.ENDING;
     }
-    
-    return {
-      template: new FeatureTemplate(resolution.decode(width, height), minutiae),
-      newOffset: offset
-    };
   }
 
-  private encodeMinutia(minutia: FeatureMinutia): Buffer {
-    const buffer = Buffer.alloc(6);
-    
-    buffer.writeUInt16BE(minutia.position.x, 0);
-    buffer.writeUInt16BE(minutia.position.y, 2);
-    
-    const angle = Math.ceil(DoubleAngle.complementary(minutia.direction) * DoubleAngle.INV_PI2 * 360 / 2) % 180;
-    buffer.writeUInt8(angle, 4);
-    
-    const type = minutia.type === MinutiaType.ENDING ? 0x01 : 0x02;
-    buffer.writeUInt8((type << 6) | 100, 5);
-    
-    return buffer;
-  }
-
-  private decodeMinutia(
-    data: Buffer,
-    offset: number,
-    resolution: TemplateResolution
-  ): { minutia: FeatureMinutia; newOffset: number } {
-    const posX = data.readUInt16BE(offset);
-    offset += 2;
-    const posY = data.readUInt16BE(offset);
-    offset += 2;
-    
-    const angle = data.readUInt8(offset);
-    offset += 1;
-    
-    const typeByte = data.readUInt8(offset);
-    offset += 1;
-    
-    const type = ((typeByte >> 6) & 0x03) === 0x01 ? MinutiaType.ENDING : MinutiaType.BIFURCATION;
-    const decodedAngle = FloatAngle.complementary(((2 * angle - 1 + 360) % 360) / 360.0 * FloatAngle.PI2);
-    
-    return {
-      minutia: new FeatureMinutia(resolution.decode(posX, posY), decodedAngle, type),
-      newOffset: offset
-    };
+  private static decodeMinutiaType(iotype: IoMinutiaType): MinutiaType {
+    switch (iotype) {
+      case IoMinutiaType.ENDING:
+        return MinutiaType.ENDING;
+      case IoMinutiaType.BIFURCATION:
+        return MinutiaType.BIFURCATION;
+      default:
+        return MinutiaType.ENDING;
+    }
   }
 }
-

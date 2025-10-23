@@ -33,7 +33,15 @@ export class FingerprintTemplate {
   
   constructor(image: FingerprintImage);
   constructor(serialized: Buffer);
-  constructor(imageOrSerialized: FingerprintImage | Buffer) {
+  constructor(search: SearchTemplate); // Construtor interno para FingerprintCompatibility
+  constructor(imageOrSerializedOrSearch: FingerprintImage | Buffer | SearchTemplate) {
+    // Construtor interno para SearchTemplate (usado por FingerprintCompatibility)
+    if (imageOrSerializedOrSearch instanceof SearchTemplate) {
+      this._inner = imageOrSerializedOrSearch;
+      return;
+    }
+    
+    const imageOrSerialized = imageOrSerializedOrSearch;
     if (imageOrSerialized instanceof FingerprintImage) {
       // Criar template a partir de imagem
       const FeatureExtractor = require('./engine/extractor/FeatureExtractor').FeatureExtractor;

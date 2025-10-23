@@ -2,6 +2,7 @@
 
 import { FingerprintImageOptions } from './FingerprintImageOptions';
 import { DoubleMatrix } from './engine/primitives/DoubleMatrix';
+import { ImageDecoder } from './engine/images';
 
 /**
  * Pixels e metadados da imagem de impressão digital.
@@ -93,34 +94,24 @@ export class FingerprintImage {
       
       this.dpi = opts.dpiValue;
       
-      // Importa sharp dinamicamente para decodificar imagens
-      try {
-        const sharp = require('sharp');
-        const decoded = this.decodeImage(image, sharp);
-        
-        this.matrix = new DoubleMatrix(decoded.width, decoded.height);
-        
-        // Converte RGBA para escala de cinza
-        for (let y = 0; y < decoded.height; y++) {
-          for (let x = 0; x < decoded.width; x++) {
-            const idx = (y * decoded.width + x) * 4;
-            const r = decoded.pixels[idx];
-            const g = decoded.pixels[idx + 1];
-            const b = decoded.pixels[idx + 2];
-            const color = r + g + b;
-            this.matrix.set(x, y, 1 - color * (1.0 / (3.0 * 255.0)));
-          }
+      // Decodifica imagem usando ImageDecoder (equivalente ao Java linha 72)
+      const decoded = ImageDecoder.decodeAny(image);
+      this.matrix = new DoubleMatrix(decoded.width, decoded.height);
+      
+      // Converte ARGB para escala de cinza (equivalente ao Java linhas 74-80)
+      for (let y = 0; y < decoded.height; ++y) {
+        for (let x = 0; x < decoded.width; ++x) {
+          const pixel = decoded.pixels[y * decoded.width + x];
+          // Extrai R, G, B do formato ARGB (0xAARRGGBB)
+          const color = (pixel & 0xff) + ((pixel >> 8) & 0xff) + ((pixel >> 16) & 0xff);
+          this.matrix.set(x, y, 1 - color * (1.0 / (3.0 * 255.0)));
         }
-      } catch (error) {
-        throw new Error(`Failed to decode image: ${error}`);
       }
     }
   }
   
-  private decodeImage(_image: Buffer, _sharp: any): { width: number; height: number; pixels: Buffer } {
-    // Esta é uma implementação síncrona simplificada
-    // Em produção, você pode querer fazer isso de forma assíncrona
-    throw new Error('Image decoding not fully implemented. Use raw grayscale constructor.');
+  get gray(): DoubleMatrix {
+    return this.matrix;
   }
 }
 

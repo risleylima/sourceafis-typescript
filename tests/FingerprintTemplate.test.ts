@@ -1,6 +1,7 @@
 import { FingerprintTemplate } from '../src/FingerprintTemplate';
 import { FingerprintImage } from '../src/FingerprintImage';
 import { FingerprintImageOptions } from '../src/FingerprintImageOptions';
+import { FingerprintImageTest } from './FingerprintImage.test';
 
 describe('FingerprintTemplate', () => {
   describe('serialization', () => {
@@ -83,4 +84,31 @@ describe('FingerprintTemplate', () => {
     });
   });
 });
+
+// Helpers exportados para outros testes (equivalente a FingerprintTemplateTest.java)
+export class FingerprintTemplateTest {
+  static probe(): FingerprintTemplate {
+    return new FingerprintTemplate(FingerprintImageTest.probe());
+  }
+
+  static matching(): FingerprintTemplate {
+    return new FingerprintTemplate(FingerprintImageTest.matching());
+  }
+
+  static nonmatching(): FingerprintTemplate {
+    return new FingerprintTemplate(FingerprintImageTest.nonmatching());
+  }
+
+  static probeGray(): FingerprintTemplate {
+    return new FingerprintTemplate(FingerprintImageTest.probeGray());
+  }
+
+  static matchingGray(): FingerprintTemplate {
+    return new FingerprintTemplate(FingerprintImageTest.matchingGray());
+  }
+
+  static nonmatchingGray(): FingerprintTemplate {
+    return new FingerprintTemplate(FingerprintImageTest.nonmatchingGray());
+  }
+}
 

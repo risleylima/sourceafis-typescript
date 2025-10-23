@@ -1,45 +1,96 @@
-// Part of SourceAFIS for TypeScript: Port do SourceAFIS para TypeScript/Node.js
+// Part of SourceAFIS for TypeScript: https://sourceafis.machinezoo.com
+// Port of ImageDecoder.java
 
 import { DecodedImage } from './DecodedImage';
-import sharp from 'sharp';
 
 /**
- * Decodificador de imagens abstrato
- * Node.js usa Sharp para decodificar imagens (suporta PNG, JPEG, BMP, WSQ, etc.)
+ * Decoder abstrato de imagens.
+ * Não podemos usar apenas ImageIO/sharp, porque impressões digitais frequentemente
+ * vêm em formatos não suportados. Para esses casos, temos vários decoders que são
+ * tentados em ordem para cada imagem.
  */
 export abstract class ImageDecoder {
-  abstract available(): boolean;
-  abstract name(): string;
-  abstract decode(image: Buffer): DecodedImage;
-
   /**
-   * Decodifica imagem usando qualquer decoder disponível
+   * Verifica se a implementação do decoder está disponível.
+   * Se não estiver, podemos produzir mensagem de erro compreensível
+   * ao invés de ClassNotFoundException/ModuleNotFoundError.
    */
-  static async decodeAny(image: Buffer): Promise<DecodedImage> {
-    try {
-      // Sharp suporta PNG, JPEG, WebP, GIF, SVG, TIFF, e WSQ via plugin
-      const sharpImage = sharp(image);
-      const { data, info } = await sharpImage.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-      
-      // Converter RGBA para ARGB
-      const width = info.width;
-      const height = info.height;
-      const pixels = new Array(width * height);
-      
-      for (let i = 0; i < width * height; i++) {
-        const r = data[i * 4];
-        const g = data[i * 4 + 1];
-        const b = data[i * 4 + 2];
-        const a = data[i * 4 + 3];
-        
-        // ARGB format: alpha (bits 24-31), red (16-23), green (8-15), blue (0-7)
-        pixels[i] = (a << 24) | (r << 16) | (g << 8) | b;
-      }
-      
-      return new DecodedImage(width, height, pixels);
-    } catch (error) {
-      throw new Error(`Unsupported image format: ${error}`);
+  abstract available(): boolean;
+  
+  /**
+   * Nome do decoder (para mensagens de erro)
+   */
+  abstract name(): string;
+  
+  /**
+   * Decodifica a imagem.
+   * Nunca retorna null. Lança exceção se falhar ao decodificar,
+   * incluindo casos onde o decoder simplesmente não suporta o formato.
+   */
+  abstract decode(image: Buffer): DecodedImage;
+  
+  /**
+   * Lista de todos os decoders disponíveis.
+   * Ordem é significativa: se múltiplos decoders suportam o formato,
+   * o primeiro ganha. Esta lista é ordenada para favorecer formatos
+   * e decoders mais comuns.
+   * 
+   * Inicializado lazily para evitar dependência circular.
+   */
+  private static _all: ImageDecoder[] | null = null;
+  
+  private static get ALL(): ImageDecoder[] {
+    if (!ImageDecoder._all) {
+      // Import dinâmico para evitar dependência circular
+      const { UniversalImageDecoder } = require('./UniversalImageDecoder');
+      ImageDecoder._all = [
+        new UniversalImageDecoder(),
+        // Futuramente: WSQDecoder, outros...
+      ];
     }
+    return ImageDecoder._all;
+  }
+  
+  /**
+   * Tenta decodificar a imagem usando todos os decoders disponíveis.
+   * Equivalente ao ImageDecoder.decodeAny() do Java.
+   */
+  static decodeAny(image: Buffer): DecodedImage {
+    const exceptions = new Map<ImageDecoder, Error>();
+    
+    for (const decoder of ImageDecoder.ALL) {
+      try {
+        if (!decoder.available()) {
+          throw new Error('Image decoder is not available.');
+        }
+        return decoder.decode(image);
+      } catch (ex: any) {
+        exceptions.set(decoder, ex);
+      }
+    }
+    
+    // Criar mensagem de erro detalhada com todas as exceções
+    const errorMessages = Array.from(exceptions.entries())
+      .map(([decoder, ex]) => `${decoder.name()} = '${this.formatError(ex)}'`)
+      .join(', ');
+    
+    throw new Error(`Unsupported image format [${errorMessages}].`);
+  }
+  
+  /**
+   * Formata cadeia de exceções (causa raiz)
+   */
+  private static formatError(exception: Error): string {
+    const ancestors: Error[] = [];
+    let current: any = exception;
+    
+    while (current) {
+      ancestors.push(current);
+      current = current.cause || (current as any).originalError;
+    }
+    
+    return ancestors
+      .map(ex => ex.toString())
+      .join(' -> ');
   }
 }
-

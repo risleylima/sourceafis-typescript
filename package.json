@@ -45,7 +45,11 @@
   "dependencies": {
     "@types/archiver": "^6.0.3",
     "archiver": "^7.0.1",
+    "bmp-js": "^0.1.0",
     "cbor": "^9.0.0",
+    "image-js": "^1.0.0",
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0",
     "sharp": "^0.33.0"
   }
 }
