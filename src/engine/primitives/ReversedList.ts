@@ -18,13 +18,14 @@ export class ReversedList<T> {
   }
   
   // Método add() equivalente ao Java original
+  // Java: inner.add(0, item) - sempre adiciona no índice 0 da lista inner
   add(item: T): boolean {
     if (Array.isArray(this.inner)) {
       this.inner.unshift(item);
     } else {
-      // Para CircularList, usar add(0, item)
-      if (typeof (this.inner as any).add === 'function') {
-        (this.inner as any).add(0, item);
+      // Para CircularList, usar addAt(0, item) - adiciona no INÍCIO
+      if (typeof (this.inner as any).addAt === 'function') {
+        (this.inner as any).addAt(0, item);
       } else {
         // Fallback para arrays normais
         this.inner.unshift(item);
@@ -34,13 +35,16 @@ export class ReversedList<T> {
   }
   
   // Método push() para compatibilidade com código existente
+  // ReversedList.push() deve adicionar ao final de reversedList,
+  // que corresponde ao INÍCIO de inner list
+  // Em Java: inner.add(0, item)
   push(item: T): void {
     if (Array.isArray(this.inner)) {
       this.inner.unshift(item);
     } else {
-      // Para CircularList, usar o método push
-      if (typeof (this.inner as any).push === 'function') {
-        (this.inner as any).push(item);
+      // Para CircularList, usar addAt(0) para adicionar no início
+      if (typeof (this.inner as any).addAt === 'function') {
+        (this.inner as any).addAt(0, item);
       } else {
         // Fallback: adicionar no início manualmente
         const newArray = [item];

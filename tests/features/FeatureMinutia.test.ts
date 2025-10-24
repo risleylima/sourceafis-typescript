@@ -11,7 +11,7 @@ describe('FeatureMinutia', () => {
       
       const minutia = new FeatureMinutia(position, direction, type);
       
-      expect(minutia.position).toBe(position);
+      expect(minutia.position.equals(position)).toBe(true);
       expect(minutia.position.x).toBe(100);
       expect(minutia.position.y).toBe(200);
       expect(minutia.direction).toBe(Math.PI / 4);

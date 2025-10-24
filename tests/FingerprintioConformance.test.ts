@@ -17,9 +17,12 @@ describe('Fingerprintio Conformance Tests', () => {
   const resourcesPath = path.join(__dirname, 'resources', 'fingerprintio');
   
   // Exception handler que coleta erros sem lançar exceções
+  // Warnings são exibidos apenas em modo debug
   const lenientHandler: ExceptionHandler = {
     handle: (error: Error) => {
-      console.warn('Validation warning:', error.message);
+      if (process.env.DEBUG || process.env.VERBOSE) {
+        console.warn('Validation warning:', error.message);
+      }
     }
   };
   

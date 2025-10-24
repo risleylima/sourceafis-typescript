@@ -67,10 +67,11 @@ export class SkeletonRidge {
     let first = Parameters.RIDGE_DIRECTION_SKIP;
     let last = Parameters.RIDGE_DIRECTION_SKIP + Parameters.RIDGE_DIRECTION_SAMPLE - 1;
     
-    const pointsArray = Array.isArray(this.points) ? this.points : Array.from(this.points);
+    // Java usa points.size() que funciona para List
+    const size = Array.isArray(this.points) ? this.points.length : (this.points as any).size();
     
-    if (last >= pointsArray.length) {
-      const shift = last - pointsArray.length + 1;
+    if (last >= size) {
+      const shift = last - size + 1;
       last -= shift;
       first -= shift;
     }
@@ -78,7 +79,14 @@ export class SkeletonRidge {
       first = 0;
     }
     
-    return DoubleAngle.atan(pointsArray[first], pointsArray[last]);
+    // Java usa points.get(first) e points.get(last)
+    const firstPoint = Array.isArray(this.points) ? this.points[first] : (this.points as any).get(first);
+    const lastPoint = Array.isArray(this.points) ? this.points[last] : (this.points as any).get(last);
+    
+    // Java retorna (float)DoubleAngle.atan() - conversão para float32!
+    // Em JavaScript, Math.fround() faz essa conversão
+    const doubleAngle = DoubleAngle.atan(firstPoint, lastPoint);
+    return Math.fround(doubleAngle); // Converte double para float32 como Java
   }
 }
 

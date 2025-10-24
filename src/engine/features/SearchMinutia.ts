@@ -6,14 +6,16 @@ import { FeatureMinutia } from './FeatureMinutia';
 import { MemoryEstimates } from '../primitives/MemoryEstimates';
 
 export class SearchMinutia {
-  public readonly x: number;
-  public readonly y: number;
-  public readonly direction: number;
+  public readonly x: number; // short em Java (mas armazenamos como number)
+  public readonly y: number; // short em Java (mas armazenamos como number)
+  public readonly direction: number; // float em Java
   public readonly type: MinutiaType;
   
   constructor(feature: FeatureMinutia) {
-    this.x = feature.position.x;
-    this.y = feature.position.y;
+    // Java faz cast para short: (short)feature.position.x
+    // Em TypeScript, garantimos que estão como inteiros
+    this.x = Math.floor(feature.x);
+    this.y = Math.floor(feature.y);
     this.direction = feature.direction;
     this.type = feature.type;
   }

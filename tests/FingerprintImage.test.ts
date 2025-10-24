@@ -44,10 +44,7 @@ describe('FingerprintImage', () => {
   });
 
   describe('decodeGray', () => {
-    it.skip('should match gray templates (low score - needs investigation)', () => {
-      // TODO: Score atual é 15.5, esperado > 40
-      // Pode ser problema no algoritmo de matching ou extração de features
-      // Investigar depois que PNG/JPEG matching estiverem validados
+    it('should match gray templates', () => {
       const probeGray = new FingerprintImage(332, 533, TestResources.probeGray());
       const matchingGray = new FingerprintImage(320, 407, TestResources.matchingGray());
       

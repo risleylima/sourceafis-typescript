@@ -127,13 +127,22 @@ export class SkeletonTracing {
           let current = start;
           
           do {
-            let next = IntPoint.ZERO;
+            let next: IntPoint | null = null;
             for (const nextRelative of IntPoint.CORNER_NEIGHBORS) {
-              next = current.plus(nextRelative);
-              if (thinned.get(next, false) && !next.equals(previous)) {
+              const candidate = current.plus(nextRelative);
+              if (thinned.get(candidate, false) && !candidate.equals(previous)) {
+                next = candidate;
                 break;
               }
             }
+            
+            // Se nenhum vizinho válido foi encontrado, a ridge terminou prematuramente
+            // Isso não deveria acontecer em dados normais, mas vamos tratar para evitar loops infinitos
+            if (next === null) {
+              // Não adiciona pontos inválidos - apenas sai do loop
+              break;
+            }
+            
             previous = current;
             current = next;
             ridge.points.push(current);

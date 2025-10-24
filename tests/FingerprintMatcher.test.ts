@@ -142,12 +142,11 @@ describe('FingerprintMatcher', () => {
       nonmatching(FingerprintCompatibilityTest.probeIso(), FingerprintCompatibilityTest.nonmatchingIso());
     });
 
-    it.skip('should match gray probe with matching gray (low score - needs investigation)', () => {
-      // TODO: Score 15.5, esperado > 40 - mesmo problema do FingerprintImage.test.ts
+    it('should match gray probe with matching gray', () => {
       matching(FingerprintTemplateTest.probeGray(), FingerprintTemplateTest.matchingGray());
     });
 
-    it.skip('should not match gray probe with nonmatching gray (skipped due to gray matching issue)', () => {
+    it('should not match gray probe with nonmatching gray', () => {
       nonmatching(FingerprintTemplateTest.probeGray(), FingerprintTemplateTest.nonmatchingGray());
     });
   });
