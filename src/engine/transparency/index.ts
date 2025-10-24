@@ -3,6 +3,7 @@ export * from './NoTransparency';
 export * from './TransparencyMimes';
 export * from './TransparencyZip';
 export * from './ConsistentEdgePair';
+export * from './ConsistentEdgeTable';
 export * from './ConsistentHashEntry';
 export * from './ConsistentMinutiaPair';
 export * from './ConsistentPairingGraph';

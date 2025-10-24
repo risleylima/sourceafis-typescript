@@ -25,12 +25,12 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/seu-usuario/sourceafis-typescript.git"
+    "url": "https://github.com/risley/sourceafis-typescript.git"
   },
   "bugs": {
-    "url": "https://github.com/seu-usuario/sourceafis-typescript/issues"
+    "url": "https://github.com/risley/sourceafis-typescript/issues"
   },
-  "homepage": "https://github.com/seu-usuario/sourceafis-typescript#readme",
+  "homepage": "https://github.com/risley/sourceafis-typescript#readme",
   "engines": {
     "node": ">=18.0.0",
     "npm": ">=9.0.0"

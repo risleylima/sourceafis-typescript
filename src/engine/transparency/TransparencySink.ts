@@ -125,6 +125,14 @@ export class TransparencySink implements CloseableScope {
     this.logWithSupplier(skeleton.type.prefix + keyword, () => new ConsistentSkeleton(skeleton));
   }
 
+  // https://sourceafis.machinezoo.com/transparency/edge-table
+  logEdgeTable(edges: any[][]): void {
+    this.logWithSupplier("edge-table", () => {
+      const ConsistentEdgeTable = require('./ConsistentEdgeTable').ConsistentEdgeTable;
+      return new ConsistentEdgeTable(edges);
+    });
+  }
+
   // https://sourceafis.machinezoo.com/transparency/edge-hash
   logEdgeHash(hash: Map<number, any[]>): void {
     this.logWithSupplier("edge-hash", () => {

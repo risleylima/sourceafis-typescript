@@ -33,9 +33,9 @@ export class ThreadLocal<T> {
   }
 
   private getThreadId(): string {
-    // In Node.js, we can use process.pid and thread ID if available
-    // For now, we'll use a combination of pid and a simple counter
-    return `${process.pid}-${Date.now()}`;
+    // In Node.js (single-threaded event loop), we use a fixed ID
+    // This ensures the same "thread" across all sync operations
+    return 'main-thread';
   }
 
   static clear(): void {

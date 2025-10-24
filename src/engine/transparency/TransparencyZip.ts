@@ -2,7 +2,7 @@
 
 import * as fs from 'fs';
 import archiver from 'archiver';
-import { FingerprintTransparency } from '../../FingerprintTransparency';
+import { FingerprintTransparency } from './FingerprintTransparency';
 import { TransparencyMimes } from './TransparencyMimes';
 
 /**
@@ -22,6 +22,10 @@ export class TransparencyZip extends FingerprintTransparency {
     this.archive.pipe(this.output);
   }
 
+  accepts(_key: string): boolean {
+    return true; // Accept all transparency keys
+  }
+
   take(key: string, mime: string, data: Buffer): void {
     this.offset++;
     
@@ -31,7 +35,6 @@ export class TransparencyZip extends FingerprintTransparency {
   }
 
   close(): void {
-    super.close();
     this.archive.finalize();
   }
 }

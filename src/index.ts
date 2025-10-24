@@ -20,3 +20,6 @@ export { FingerprintCompatibility } from './FingerprintCompatibility';
 export { MinutiaType } from './engine/features/MinutiaType';
 export { FeatureMinutia } from './engine/features/FeatureMinutia';
 
+// Exportar formatos de template
+export { TemplateFormat } from './engine/templates/TemplateCodec';
+

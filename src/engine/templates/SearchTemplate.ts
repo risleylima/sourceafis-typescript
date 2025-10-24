@@ -42,8 +42,10 @@ export class SearchTemplate {
         });
       
       // https://sourceafis.machinezoo.com/transparency/shuffled-minutiae
-      TransparencySink.current().log("shuffled-minutiae", () => this.features());
+      TransparencySink.current().logWithSupplier("shuffled-minutiae", () => this.features());
       this.edges = NeighborEdge.buildTable(this.minutiae);
+      // https://sourceafis.machinezoo.com/transparency/edge-table
+      TransparencySink.current().logEdgeTable(this.edges);
     }
   }
   
