@@ -5,7 +5,7 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && mkdir -p dist/engine/images/wsq && cp src/engine/images/wsq/*.cjs dist/engine/images/wsq/",
     "watch": "tsc --watch",
     "test": "jest",
     "test:watch": "jest --watch",

@@ -43,9 +43,10 @@ export abstract class ImageDecoder {
     if (!ImageDecoder._all) {
       // Import dinâmico para evitar dependência circular
       const { UniversalImageDecoder } = require('./UniversalImageDecoder');
+      const { WSQDecoder } = require('./WSQDecoder');
       ImageDecoder._all = [
         new UniversalImageDecoder(),
-        // Futuramente: WSQDecoder, outros...
+        new WSQDecoder(),
       ];
     }
     return ImageDecoder._all;

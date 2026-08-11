@@ -33,12 +33,10 @@ describe('FingerprintImage', () => {
   });
 
   describe('decodeWSQ', () => {
-    it.skip('should decode WSQ similar to converted PNG (WSQ decoder not implemented)', () => {
-      // WSQ requer biblioteca especializada (JNBIS ou similar)
-      // Pulando este teste até que um decoder WSQ seja implementado
+    it('should decode WSQ similar to converted PNG', () => {
       const wsq = new FingerprintImage(TestResources.originalWsq());
       const converted = new FingerprintImage(TestResources.convertedWsq());
-      
+
       assertSimilar(wsq, converted);
     });
   });

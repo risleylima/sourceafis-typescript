@@ -44,7 +44,10 @@ export class UniversalImageDecoder extends ImageDecoder {
   
   private decodePNG(image: Buffer): DecodedImage {
     const PNG = require('pngjs').PNG;
-    const png = PNG.sync.read(image);
+    // Algumas PNGs de referência incluem bytes extras após IEND; pngjs rejeita isso.
+    const iend = image.indexOf(Buffer.from('IEND'));
+    const data = iend >= 4 ? image.subarray(0, iend + 8) : image;
+    const png = PNG.sync.read(data);
     return this.convertToDecodedImage(png.width, png.height, png.data);
   }
   
