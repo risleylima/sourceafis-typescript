@@ -1,116 +1,226 @@
 // Part of SourceAFIS for TypeScript: Port do SourceAFIS para TypeScript/Node.js
 
-export class ReversedList<T> {
-  constructor(private inner: T[] | any) {}
-  
+/**
+ * Live sub-list view of an array (equivalent to Java ArrayList.subList).
+ * Used by ReversedList.subList to preserve shared mutation semantics.
+ */
+export class ArraySubList<T> {
+  constructor(
+    private parent: T[],
+    private from: number,
+    private to: number
+  ) {}
+
   get length(): number {
-    return this.inner.length;
+    return this.to - this.from;
   }
-  
+
+  set length(n: number) {
+    if (n === 0) {
+      this.parent.splice(this.from, this.to - this.from);
+      this.to = this.from;
+    } else if (n < this.length) {
+      const removeCount = this.length - n;
+      this.parent.splice(this.from + n, removeCount);
+      this.to -= removeCount;
+    }
+  }
+
   get(index: number): T {
-    return this.inner[this.inner.length - index - 1];
+    this.checkItemIndex(index);
+    return this.parent[this.from + index];
   }
-  
+
+  setAt(index: number, value: T): T {
+    this.checkItemIndex(index);
+    const old = this.parent[this.from + index];
+    this.parent[this.from + index] = value;
+    return old;
+  }
+
+  splice(index: number, deleteCount: number, ...items: T[]): T[] {
+    const removed = this.parent.splice(this.from + index, deleteCount, ...items);
+    this.to += items.length - deleteCount;
+    return removed;
+  }
+
+  unshift(item: T): number {
+    this.parent.splice(this.from, 0, item);
+    this.to++;
+    return this.length;
+  }
+
+  shift(): T | undefined {
+    if (this.length === 0) return undefined;
+    const [item] = this.parent.splice(this.from, 1);
+    this.to--;
+    return item;
+  }
+
+  includes(item: T): boolean {
+    for (let i = this.from; i < this.to; i++) {
+      if (this.parent[i] === item) return true;
+    }
+    return false;
+  }
+
+  indexOf(item: T): number {
+    for (let i = this.from; i < this.to; i++) {
+      if (this.parent[i] === item) return i - this.from;
+    }
+    return -1;
+  }
+
+  lastIndexOf(item: T): number {
+    for (let i = this.to - 1; i >= this.from; i--) {
+      if (this.parent[i] === item) return i - this.from;
+    }
+    return -1;
+  }
+
+  slice(start: number, end: number): T[] {
+    return this.parent.slice(this.from + start, this.from + end);
+  }
+
+  hashCode(): number {
+    let hash = 1;
+    for (let i = this.from; i < this.to; i++) {
+      const e = this.parent[i] as any;
+      hash = 31 * hash + (e == null ? 0 : typeof e === 'number' ? Math.floor(e) : 0);
+    }
+    return hash;
+  }
+
+  private checkItemIndex(index: number): void {
+    if (index < 0 || index >= this.length) {
+      throw new Error('Index out of bounds');
+    }
+  }
+}
+
+export class ReversedList<T> {
+  constructor(private inner: T[] | ArraySubList<T> | any) {}
+
+  get length(): number {
+    return this.size();
+  }
+
+  private isArrayInner(): boolean {
+    return Array.isArray(this.inner);
+  }
+
+  private isArraySubList(): boolean {
+    return this.inner instanceof ArraySubList;
+  }
+
+  private checkItemIndex(index: number): void {
+    if (index < 0 || index >= this.size()) {
+      throw new Error('Index out of bounds');
+    }
+  }
+
+  private checkCursorIndex(index: number): void {
+    if (index < 0 || index > this.size()) {
+      throw new Error('Index out of bounds');
+    }
+  }
+
+  get(index: number): T {
+    this.checkItemIndex(index);
+    const mapped = this.size() - index - 1;
+    if (this.isArraySubList()) {
+      return (this.inner as ArraySubList<T>).get(mapped);
+    }
+    return this.inner[mapped];
+  }
+
   set(index: number, value: T): T {
-    const oldValue = this.inner[this.inner.length - index - 1];
-    this.inner[this.inner.length - index - 1] = value;
+    this.checkItemIndex(index);
+    const mapped = this.size() - index - 1;
+    if (this.isArraySubList()) {
+      return (this.inner as ArraySubList<T>).setAt(mapped, value);
+    }
+    if (this.isArrayInner()) {
+      const oldValue = this.inner[mapped];
+      this.inner[mapped] = value;
+      return oldValue;
+    }
+    const oldValue = this.inner[mapped];
+    this.inner[mapped] = value;
     return oldValue;
   }
-  
-  // Método add() equivalente ao Java original
-  // Java: inner.add(0, item) - sempre adiciona no índice 0 da lista inner
+
   add(item: T): boolean {
-    if (Array.isArray(this.inner)) {
+    if (this.isArrayInner()) {
       this.inner.unshift(item);
+    } else if (this.isArraySubList()) {
+      (this.inner as ArraySubList<T>).unshift(item);
+    } else if (typeof (this.inner as any).addAt === 'function') {
+      (this.inner as any).addAt(0, item);
     } else {
-      // Para CircularList, usar addAt(0, item) - adiciona no INÍCIO
-      if (typeof (this.inner as any).addAt === 'function') {
-        (this.inner as any).addAt(0, item);
-      } else {
-        // Fallback para arrays normais
-        this.inner.unshift(item);
-      }
+      this.inner.unshift(item);
     }
     return true;
   }
-  
-  // Método push() para compatibilidade com código existente
-  // ReversedList.push() deve adicionar ao final de reversedList,
-  // que corresponde ao INÍCIO de inner list
-  // Em Java: inner.add(0, item)
+
   push(item: T): void {
-    if (Array.isArray(this.inner)) {
-      this.inner.unshift(item);
-    } else {
-      // Para CircularList, usar addAt(0) para adicionar no início
-      if (typeof (this.inner as any).addAt === 'function') {
-        (this.inner as any).addAt(0, item);
-      } else {
-        // Fallback: adicionar no início manualmente
-        const newArray = [item];
-        const innerLength = (this.inner as any).length || 0;
-        for (let i = 0; i < innerLength; i++) {
-          newArray.push((this.inner as any)[i]);
-        }
-        this.inner = newArray as any;
-      }
-    }
+    this.add(item);
   }
-  
-  // Método pop() para compatibilidade com código existente
+
   pop(): T | undefined {
-    if (this.inner.length === 0) return undefined;
-    if (Array.isArray(this.inner)) {
-      return this.inner.shift();
-    }
-    // Para CircularList, usar o método pop
-    if (typeof (this.inner as any).pop === 'function') {
-      return (this.inner as any).pop();
-    }
-    // Fallback: remover primeiro elemento manualmente
-    const innerLength = (this.inner as any).length || 0;
-    if (innerLength > 0) {
-      const item = (this.inner as any)[0];
-      for (let i = 0; i < innerLength - 1; i++) {
-        (this.inner as any)[i] = (this.inner as any)[i + 1];
-      }
-      (this.inner as any).length--;
-      return item;
-    }
-    return undefined;
+    // push/pop operate on the end of the reversed view (= start of inner)
+    if (this.size() === 0) return undefined;
+    return this.remove(this.size() - 1);
   }
-  
-  // Método add(index, item) equivalente ao Java original
+
   addAt(index: number, item: T): void {
-    if (Array.isArray(this.inner)) {
-      this.inner.splice(this.inner.length - index, 0, item);
+    this.checkCursorIndex(index);
+    const insertAt = this.size() - index;
+    if (this.isArrayInner()) {
+      this.inner.splice(insertAt, 0, item);
+    } else if (this.isArraySubList()) {
+      (this.inner as ArraySubList<T>).splice(insertAt, 0, item);
+    } else if (typeof (this.inner as any).addAt === 'function') {
+      (this.inner as any).addAt(insertAt, item);
+    } else if (typeof (this.inner as any).add === 'function') {
+      (this.inner as any).add(insertAt, item);
     } else {
-      // Para CircularList, usar add(size() - index, item)
-      if (typeof (this.inner as any).add === 'function') {
-        (this.inner as any).add(this.inner.length - index, item);
-      } else {
-        // Fallback para arrays normais
-        this.inner.splice(this.inner.length - index, 0, item);
-      }
+      this.inner.splice(insertAt, 0, item);
     }
   }
 
   addAll(collection: T[]): boolean {
     // Java: inner.addAll(0, new ReversedList<>(new ArrayList<>(collection)))
-    const reversedCollection = new ReversedList<T>(collection.slice());
-    for (let i = 0; i < reversedCollection.size(); i++) {
-      this.addAt(0, reversedCollection.get(i));
+    if (collection.length === 0) return false;
+    const toInsert = new ReversedList<T>(collection.slice()).toArray();
+    if (this.isArrayInner()) {
+      (this.inner as T[]).splice(0, 0, ...toInsert);
+    } else if (this.isArraySubList()) {
+      (this.inner as ArraySubList<T>).splice(0, 0, ...toInsert);
+    } else {
+      for (let i = toInsert.length - 1; i >= 0; i--) {
+        this.add(toInsert[i]);
+      }
     }
-    return collection.length > 0;
+    return true;
   }
 
   addAllAt(index: number, collection: T[]): boolean {
     // Java: inner.addAll(size() - index, new ReversedList<>(new ArrayList<>(collection)))
-    const reversedCollection = new ReversedList<T>(collection.slice());
-    for (let i = 0; i < reversedCollection.size(); i++) {
-      this.addAt(index + i, reversedCollection.get(i));
+    this.checkCursorIndex(index);
+    if (collection.length === 0) return false;
+    const toInsert = new ReversedList<T>(collection.slice()).toArray();
+    const insertAt = this.size() - index;
+    if (this.isArrayInner()) {
+      (this.inner as T[]).splice(insertAt, 0, ...toInsert);
+    } else if (this.isArraySubList()) {
+      (this.inner as ArraySubList<T>).splice(insertAt, 0, ...toInsert);
+    } else {
+      for (let i = 0; i < toInsert.length; i++) {
+        this.addAt(index + i, toInsert[i]);
+      }
     }
-    return collection.length > 0;
+    return true;
   }
 
   removeAll(collection: any[]): boolean {
@@ -131,25 +241,22 @@ export class ReversedList<T> {
     }
     return changed;
   }
-  
-  // Método remove(index) equivalente ao Java original
+
   remove(index: number): T {
-    if (Array.isArray(this.inner)) {
-      const removedIndex = this.inner.length - index - 1;
-      return this.inner.splice(removedIndex, 1)[0];
-    } else {
-      // Para CircularList, usar remove(size() - index - 1)
-      if (typeof (this.inner as any).remove === 'function') {
-        return (this.inner as any).remove(this.inner.length - index - 1);
-      } else {
-        // Fallback para arrays normais
-        const removedIndex = this.inner.length - index - 1;
-        return this.inner.splice(removedIndex, 1)[0];
-      }
+    this.checkItemIndex(index);
+    const mapped = this.size() - index - 1;
+    if (this.isArrayInner()) {
+      return this.inner.splice(mapped, 1)[0];
     }
+    if (this.isArraySubList()) {
+      return (this.inner as ArraySubList<T>).splice(mapped, 1)[0];
+    }
+    if (typeof (this.inner as any).remove === 'function') {
+      return (this.inner as any).remove(mapped);
+    }
+    return this.inner.splice(mapped, 1)[0];
   }
-  
-  // Método remove(item) equivalente ao Java original
+
   removeItem(item: T): boolean {
     const index = this.indexOf(item);
     if (index >= 0) {
@@ -158,9 +265,11 @@ export class ReversedList<T> {
     }
     return false;
   }
-  
-  // Método contains() equivalente ao Java original
+
   contains(item: any): boolean {
+    if (this.isArraySubList()) {
+      return (this.inner as ArraySubList<T>).includes(item);
+    }
     return this.inner.contains ? this.inner.contains(item) : this.inner.includes(item);
   }
 
@@ -172,60 +281,79 @@ export class ReversedList<T> {
     }
     return true;
   }
-  
-  // Método indexOf() equivalente ao Java original
+
   indexOf(item: T): number {
-    const index = this.inner.lastIndexOf(item);
-    return index >= 0 ? this.inner.length - index - 1 : -1;
-  }
-  
-  // Método lastIndexOf() equivalente ao Java original
-  lastIndexOf(item: T): number {
-    const index = this.inner.indexOf(item);
-    return index >= 0 ? this.inner.length - index - 1 : -1;
-  }
-  
-  // Método clear() equivalente ao Java original
-  clear(): void {
-    this.inner.length = 0;
-  }
-  
-  // Método isEmpty() equivalente ao Java original
-  isEmpty(): boolean {
-    return this.inner.length === 0;
+    let index: number;
+    if (this.isArraySubList()) {
+      index = (this.inner as ArraySubList<T>).lastIndexOf(item);
+    } else {
+      index = this.inner.lastIndexOf(item);
+    }
+    return index >= 0 ? this.size() - index - 1 : -1;
   }
 
-  // Método size() equivalente ao Java original
+  lastIndexOf(item: T): number {
+    let index: number;
+    if (this.isArraySubList()) {
+      index = (this.inner as ArraySubList<T>).indexOf(item);
+    } else {
+      index = this.inner.indexOf(item);
+    }
+    return index >= 0 ? this.size() - index - 1 : -1;
+  }
+
+  clear(): void {
+    if (this.isArraySubList()) {
+      (this.inner as ArraySubList<T>).length = 0;
+    } else if (typeof this.inner.clear === 'function') {
+      this.inner.clear();
+    } else {
+      this.inner.length = 0;
+    }
+  }
+
+  isEmpty(): boolean {
+    return this.size() === 0;
+  }
+
   size(): number {
     return this.inner.length;
   }
 
-  // Método equals() equivalente ao Java original
   equals(obj: any): boolean {
     if (!(obj instanceof Array || obj instanceof ReversedList)) {
       return false;
     }
-    const other = obj as any[];
-    if (this.size() !== other.length) {
+    const otherLen = obj instanceof ReversedList ? obj.size() : obj.length;
+    if (this.size() !== otherLen) {
       return false;
     }
     for (let i = 0; i < this.size(); i++) {
-      if (!this.objectsEquals(this.get(i), other[i])) {
+      const otherVal = obj instanceof ReversedList ? obj.get(i) : obj[i];
+      if (!this.objectsEquals(this.get(i), otherVal)) {
         return false;
       }
     }
     return true;
   }
 
-  // Método hashCode() equivalente ao Java original
   hashCode(): number {
-    return this.inner.hashCode ? this.inner.hashCode() : this.objectHashCode(this.inner);
+    if (typeof this.inner.hashCode === 'function') {
+      return this.inner.hashCode();
+    }
+    // Java ArrayList / AbstractList.hashCode over inner elements in forward order
+    let hash = 1;
+    if (this.isArrayInner()) {
+      for (let i = 0; i < this.inner.length; i++) {
+        hash = 31 * hash + this.objectHashCode(this.inner[i]);
+      }
+    }
+    return hash;
   }
 
-  // Método listIterator() equivalente ao Java original
   listIterator(index?: number): ReversedIterator<T> {
     if (index !== undefined && (index < 0 || index > this.size())) {
-      throw new Error("IndexOutOfBoundsException");
+      throw new Error('Index out of bounds');
     }
     const iterator = new ReversedIterator(this);
     if (index !== undefined) {
@@ -234,7 +362,6 @@ export class ReversedList<T> {
     return iterator;
   }
 
-  // Métodos auxiliares para compatibilidade com Java Objects.equals() e Objects.hashCode()
   private objectsEquals(a: any, b: any): boolean {
     if (a === null && b === null) return true;
     if (a === null || b === null) return false;
@@ -247,7 +374,7 @@ export class ReversedList<T> {
   }
 
   private objectHashCode(obj: any): number {
-    if (obj === null) return 0;
+    if (obj === null || obj === undefined) return 0;
     if (typeof obj === 'number') {
       return Math.floor(obj);
     }
@@ -263,31 +390,49 @@ export class ReversedList<T> {
     }
     return 0;
   }
-  
-  // Método subList() equivalente ao Java original
+
   subList(fromIndex: number, toIndex: number): ReversedList<T> {
-    const start = this.inner.length - toIndex;
-    const end = this.inner.length - fromIndex;
-    return new ReversedList(this.inner.slice(start, end));
+    this.checkCursorIndex(fromIndex);
+    this.checkCursorIndex(toIndex);
+    if (fromIndex > toIndex) {
+      throw new Error('Index out of bounds');
+    }
+    const start = this.size() - toIndex;
+    const end = this.size() - fromIndex;
+    if (this.isArrayInner()) {
+      return new ReversedList(new ArraySubList(this.inner as T[], start, end));
+    }
+    if (this.isArraySubList()) {
+      const sub = this.inner as ArraySubList<T>;
+      // Nested view: share the same parent via sliced bounds
+      return new ReversedList(
+        new ArraySubList((sub as any).parent, (sub as any).from + start, (sub as any).from + end)
+      );
+    }
+    if (typeof this.inner.slice === 'function') {
+      return new ReversedList(this.inner.slice(start, end));
+    }
+    throw new Error('UnsupportedOperationException');
   }
-  
-  // Método toArray() equivalente ao Java original
-  toArray(): T[] {
+
+  toArray(array?: any[]): T[] {
+    if (array !== undefined) {
+      throw new Error('UnsupportedOperationException');
+    }
     const result: T[] = [];
-    for (let i = 0; i < this.inner.length; i++) {
+    for (let i = 0; i < this.size(); i++) {
       result[i] = this.get(i);
     }
     return result;
   }
-  
-  // Iterator equivalente ao Java original
+
   [Symbol.iterator](): Iterator<T> {
     let index = 0;
-    const inner = this.inner;
+    const list = this;
     return {
       next(): IteratorResult<T> {
-        if (index < inner.length) {
-          const value = inner[inner.length - index - 1];
+        if (index < list.size()) {
+          const value = list.get(index);
           index++;
           return { value, done: false };
         }
@@ -295,21 +440,18 @@ export class ReversedList<T> {
       }
     };
   }
-  
-  // Método toString() equivalente ao Java original
+
   toString(): string {
     const items: string[] = [];
-    for (let i = 0; i < this.inner.length; i++) {
+    for (let i = 0; i < this.size(); i++) {
       items.push(String(this.get(i)));
     }
     return `[${items.join(', ')}]`;
   }
-  
-  // Indexador numérico para acesso compatível com array
+
   [index: number]: T;
 }
 
-// Classe ReversedIterator implementando ListIterator<T>
 class ReversedIterator<T> {
   index: number = 0;
   private list: ReversedList<T>;
@@ -319,7 +461,7 @@ class ReversedIterator<T> {
   }
 
   add(_e: T): void {
-    throw new Error("UnsupportedOperationException");
+    throw new Error('UnsupportedOperationException');
   }
 
   hasNext(): boolean {
@@ -328,7 +470,7 @@ class ReversedIterator<T> {
 
   next(): T {
     if (this.index >= this.list.size()) {
-      throw new Error("NoSuchElementException");
+      throw new Error('NoSuchElementException');
     }
     this.index++;
     return this.list.get(this.index - 1);
@@ -344,7 +486,7 @@ class ReversedIterator<T> {
 
   previous(): T {
     if (this.index <= 0) {
-      throw new Error("NoSuchElementException");
+      throw new Error('NoSuchElementException');
     }
     this.index--;
     return this.list.get(this.index);
@@ -355,11 +497,10 @@ class ReversedIterator<T> {
   }
 
   remove(): void {
-    throw new Error("UnsupportedOperationException");
+    throw new Error('UnsupportedOperationException');
   }
 
   set(_e: T): void {
-    throw new Error("UnsupportedOperationException");
+    throw new Error('UnsupportedOperationException');
   }
 }
-
