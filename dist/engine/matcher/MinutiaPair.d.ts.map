@@ -1,1 +1,0 @@
-{"version":3,"file":"MinutiaPair.d.ts","sourceRoot":"","sources":["../../../src/engine/matcher/MinutiaPair.ts"],"names":[],"mappings":"AAEA,qBAAa,WAAW;IACtB,KAAK,EAAE,MAAM,CAAK;IAClB,SAAS,EAAE,MAAM,CAAK;IACtB,QAAQ,EAAE,MAAM,CAAK;IACrB,YAAY,EAAE,MAAM,CAAK;IACzB,QAAQ,EAAE,MAAM,CAAK;IACrB,eAAe,EAAE,MAAM,CAAK;IAE5B,QAAQ,IAAI,MAAM;CAGnB"}

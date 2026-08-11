@@ -1,1 +1,0 @@
-{"version":3,"file":"TopMinutiaeFilter.d.ts","sourceRoot":"","sources":["../../../../src/engine/extractor/minutiae/TopMinutiaeFilter.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,cAAc,EAAE,MAAM,+BAA+B,CAAC;AAG/D,qBAAa,iBAAiB;IAC5B,MAAM,CAAC,KAAK,CAAC,QAAQ,EAAE,cAAc,EAAE,GAAG,cAAc,EAAE;CAyB3D"}

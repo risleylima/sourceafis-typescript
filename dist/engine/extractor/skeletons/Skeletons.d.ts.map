@@ -1,1 +1,0 @@
-{"version":3,"file":"Skeletons.d.ts","sourceRoot":"","sources":["../../../../src/engine/extractor/skeletons/Skeletons.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,QAAQ,EAAE,MAAM,yBAAyB,CAAC;AACnD,OAAO,EAAE,YAAY,EAAE,MAAM,6BAA6B,CAAC;AAC3D,OAAO,EAAE,aAAa,EAAE,MAAM,gCAAgC,CAAC;AAM/D,qBAAa,SAAS;IACpB,MAAM,CAAC,MAAM,CAAC,MAAM,EAAE,aAAa,EAAE,IAAI,EAAE,YAAY,GAAG,QAAQ;CAOnE"}

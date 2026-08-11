@@ -1,1 +1,0 @@
-{"version":3,"file":"FingerprintMatcher.d.ts","sourceRoot":"","sources":["../src/FingerprintMatcher.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,mBAAmB,EAAE,MAAM,uBAAuB,CAAC;AAmB5D,qBAAa,kBAAkB;IAC7B,OAAO,CAAC,KAAK,CAAQ;gBAcT,KAAK,EAAE,mBAAmB;IAqCtC,KAAK,CAAC,SAAS,EAAE,mBAAmB,GAAG,MAAM;IAgB7C,MAAM,IAAI,MAAM;CAIjB"}

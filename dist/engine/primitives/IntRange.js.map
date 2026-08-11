@@ -1,1 +1,0 @@
-{"version":3,"file":"IntRange.js","sourceRoot":"","sources":["../../../src/engine/primitives/IntRange.ts"],"names":[],"mappings":";;;AAEA,MAAa,QAAQ;IAGnB,YACkB,KAAa,EACb,GAAW;QADX,UAAK,GAAL,KAAK,CAAQ;QACb,QAAG,GAAH,GAAG,CAAQ;IAC1B,CAAC;IAEJ,MAAM;QACJ,OAAO,IAAI,CAAC,GAAG,GAAG,IAAI,CAAC,KAAK,CAAC;IAC/B,CAAC;;AAVH,4BAWC;AAViB,aAAI,GAAG,IAAI,QAAQ,CAAC,CAAC,EAAE,CAAC,CAAC,CAAC"}

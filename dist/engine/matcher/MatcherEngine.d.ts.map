@@ -1,1 +1,0 @@
-{"version":3,"file":"MatcherEngine.d.ts","sourceRoot":"","sources":["../../../src/engine/matcher/MatcherEngine.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,KAAK,EAAE,MAAM,SAAS,CAAC;AAChC,OAAO,EAAE,cAAc,EAAE,MAAM,6BAA6B,CAAC;AAO7D,qBAAa,aAAa;IACxB,MAAM,CAAC,KAAK,CAAC,KAAK,EAAE,KAAK,EAAE,SAAS,EAAE,cAAc,GAAG,MAAM;CA8D9D"}

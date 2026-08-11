@@ -1,1 +1,0 @@
-{"version":3,"file":"MinutiaCloudFilter.d.ts","sourceRoot":"","sources":["../../../../src/engine/extractor/minutiae/MinutiaCloudFilter.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,cAAc,EAAE,MAAM,+BAA+B,CAAC;AAI/D,qBAAa,kBAAkB;IAC7B,MAAM,CAAC,KAAK,CAAC,QAAQ,EAAE,cAAc,EAAE,GAAG,IAAI;CAkB/C"}

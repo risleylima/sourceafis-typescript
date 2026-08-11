@@ -1,1 +1,0 @@
-{"version":3,"file":"TemplateResolution.d.ts","sourceRoot":"","sources":["../../../src/engine/templates/TemplateResolution.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,QAAQ,EAAE,MAAM,wBAAwB,CAAC;AAOlD,cAAM,kBAAkB;IACtB,IAAI,EAAG,MAAM,CAAC;IACd,IAAI,EAAG,MAAM,CAAC;IAEd,MAAM,CAAC,CAAC,EAAE,MAAM,EAAE,CAAC,EAAE,MAAM,GAAG,QAAQ;CAGvC;AAED,OAAO,EAAE,kBAAkB,EAAE,CAAC"}

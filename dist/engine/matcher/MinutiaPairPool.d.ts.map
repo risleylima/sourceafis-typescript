@@ -1,1 +1,0 @@
-{"version":3,"file":"MinutiaPairPool.d.ts","sourceRoot":"","sources":["../../../src/engine/matcher/MinutiaPairPool.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,WAAW,EAAE,MAAM,eAAe,CAAC;AAE5C,qBAAa,eAAe;IAC1B,OAAO,CAAC,IAAI,CAAkC;IAC9C,OAAO,CAAC,MAAM,CAAa;IAE3B,QAAQ,IAAI,WAAW;IAWvB,OAAO,CAAC,IAAI,EAAE,WAAW,GAAG,IAAI;CAgBjC"}

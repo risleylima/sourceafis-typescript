@@ -1,1 +1,0 @@
-{"version":3,"file":"FingerprintCompatibility.d.ts","sourceRoot":"","sources":["../../../src/engine/transparency/FingerprintCompatibility.ts"],"names":[],"mappings":"AAMA,qBAAa,wBAAwB;IAInC,MAAM,CAAC,OAAO,IAAI,MAAM;IAOxB,MAAM,CAAC,YAAY,CAAC,OAAO,EAAE,MAAM,GAAG,OAAO;IAQ7C,MAAM,CAAC,cAAc,IAAI;QAAE,OAAO,EAAE,MAAM,CAAC;QAAC,QAAQ,EAAE,MAAM,CAAC;QAAC,WAAW,EAAE,MAAM,CAAA;KAAE;CAOpF"}

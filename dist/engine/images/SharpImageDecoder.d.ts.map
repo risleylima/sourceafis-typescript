@@ -1,1 +1,0 @@
-{"version":3,"file":"SharpImageDecoder.d.ts","sourceRoot":"","sources":["../../../src/engine/images/SharpImageDecoder.ts"],"names":[],"mappings":"AAGA,OAAO,EAAE,YAAY,EAAE,MAAM,gBAAgB,CAAC;AAC9C,OAAO,EAAE,YAAY,EAAE,MAAM,gBAAgB,CAAC;AAM9C,qBAAa,iBAAkB,SAAQ,YAAY;IACjD,SAAS,IAAI,OAAO;IASpB,IAAI,IAAI,MAAM;IAId,MAAM,CAAC,KAAK,EAAE,MAAM,GAAG,YAAY;CA8DpC"}

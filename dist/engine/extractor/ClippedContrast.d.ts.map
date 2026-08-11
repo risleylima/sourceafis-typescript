@@ -1,1 +1,0 @@
-{"version":3,"file":"ClippedContrast.d.ts","sourceRoot":"","sources":["../../../src/engine/extractor/ClippedContrast.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,QAAQ,EAAE,MAAM,wBAAwB,CAAC;AAClD,OAAO,EAAE,YAAY,EAAE,MAAM,4BAA4B,CAAC;AAC1D,OAAO,EAAE,aAAa,EAAE,MAAM,6BAA6B,CAAC;AAI5D,qBAAa,eAAe;IAC1B,MAAM,CAAC,OAAO,CAAC,MAAM,EAAE,QAAQ,EAAE,SAAS,EAAE,aAAa,GAAG,YAAY;CAiCzE"}

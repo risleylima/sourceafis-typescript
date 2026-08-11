@@ -1,1 +1,0 @@
-{"version":3,"file":"VoteFilter.d.ts","sourceRoot":"","sources":["../../../src/engine/extractor/VoteFilter.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,aAAa,EAAE,MAAM,6BAA6B,CAAC;AAK5D,qBAAa,UAAU;IACrB,MAAM,CAAC,IAAI,CACT,KAAK,EAAE,aAAa,EACpB,IAAI,EAAE,aAAa,GAAG,IAAI,EAC1B,MAAM,EAAE,MAAM,EACd,QAAQ,EAAE,MAAM,EAChB,cAAc,EAAE,MAAM,GACrB,aAAa;CAuEjB"}
