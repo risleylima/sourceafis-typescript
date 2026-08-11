@@ -1,0 +1,1 @@
+{"version":3,"file":"Integers.js","sourceRoot":"","sources":["../../../src/engine/primitives/Integers.ts"],"names":[],"mappings":";;;AAEA,MAAa,QAAQ;IACnB,MAAM,CAAC,EAAE,CAAC,KAAa;QACrB,OAAO,KAAK,GAAG,KAAK,CAAC;IACvB,CAAC;IAED,MAAM,CAAC,UAAU,CAAC,QAAgB,EAAE,OAAe;QACjD,OAAO,IAAI,CAAC,KAAK,CAAC,CAAC,QAAQ,GAAG,OAAO,GAAG,CAAC,CAAC,GAAG,OAAO,CAAC,CAAC;IACxD,CAAC;CACF;AARD,4BAQC"}

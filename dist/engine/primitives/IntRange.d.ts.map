@@ -1,0 +1,1 @@
+{"version":3,"file":"IntRange.d.ts","sourceRoot":"","sources":["../../../src/engine/primitives/IntRange.ts"],"names":[],"mappings":"AAEA,qBAAa,QAAQ;aAID,KAAK,EAAE,MAAM;aACb,GAAG,EAAE,MAAM;IAJ7B,MAAM,CAAC,QAAQ,CAAC,IAAI,WAAsB;gBAGxB,KAAK,EAAE,MAAM,EACb,GAAG,EAAE,MAAM;IAG7B,MAAM,IAAI,MAAM;CAGjB"}

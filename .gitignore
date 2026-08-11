@@ -3,8 +3,7 @@ node_modules/
 package-lock.json
 yarn.lock
 
-# Build output (gerado por prepare/build — não versionar)
-dist/
+# Build output
 build/
 *.tsbuildinfo
 

@@ -1,0 +1,1 @@
+{"version":3,"file":"CloseableScope.d.ts","sourceRoot":"","sources":["../../../src/engine/transparency/CloseableScope.ts"],"names":[],"mappings":"AAMA,MAAM,WAAW,cAAc;IAC7B,KAAK,IAAI,IAAI,CAAC;CACf;AAKD,8BAAsB,sBAAuB,YAAW,cAAc;IACpE,OAAO,CAAC,MAAM,CAAS;IAEvB,KAAK,IAAI,IAAI;IAOb,SAAS,CAAC,QAAQ,CAAC,OAAO,IAAI,IAAI;IAElC,SAAS,CAAC,QAAQ,IAAI,OAAO;CAG9B"}

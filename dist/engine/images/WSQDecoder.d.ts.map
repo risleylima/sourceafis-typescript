@@ -1,0 +1,1 @@
+{"version":3,"file":"WSQDecoder.d.ts","sourceRoot":"","sources":["../../../src/engine/images/WSQDecoder.ts"],"names":[],"mappings":"AAIA,OAAO,EAAE,YAAY,EAAE,MAAM,gBAAgB,CAAC;AAC9C,OAAO,EAAE,YAAY,EAAE,MAAM,gBAAgB,CAAC;AAM9C,qBAAa,UAAW,SAAQ,YAAY;IAC1C,SAAS,IAAI,OAAO;IASpB,IAAI,IAAI,MAAM;IAId,MAAM,CAAC,KAAK,EAAE,MAAM,GAAG,YAAY;CA6BpC"}

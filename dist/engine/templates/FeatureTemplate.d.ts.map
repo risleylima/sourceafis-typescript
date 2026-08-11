@@ -1,0 +1,1 @@
+{"version":3,"file":"FeatureTemplate.d.ts","sourceRoot":"","sources":["../../../src/engine/templates/FeatureTemplate.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,QAAQ,EAAE,MAAM,wBAAwB,CAAC;AAClD,OAAO,EAAE,cAAc,EAAE,MAAM,4BAA4B,CAAC;AAE5D,qBAAa,eAAe;aAER,IAAI,EAAE,QAAQ;aACd,QAAQ,EAAE,cAAc,EAAE;gBAD1B,IAAI,EAAE,QAAQ,EACd,QAAQ,EAAE,cAAc,EAAE;CAE7C"}

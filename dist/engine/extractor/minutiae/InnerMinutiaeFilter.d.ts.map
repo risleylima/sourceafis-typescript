@@ -1,0 +1,1 @@
+{"version":3,"file":"InnerMinutiaeFilter.d.ts","sourceRoot":"","sources":["../../../../src/engine/extractor/minutiae/InnerMinutiaeFilter.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,cAAc,EAAE,MAAM,+BAA+B,CAAC;AAC/D,OAAO,EAAE,aAAa,EAAE,MAAM,gCAAgC,CAAC;AAI/D,qBAAa,mBAAmB;IAC9B,MAAM,CAAC,KAAK,CAAC,QAAQ,EAAE,cAAc,EAAE,EAAE,IAAI,EAAE,aAAa,GAAG,IAAI;CAYpE"}
