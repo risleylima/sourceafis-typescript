@@ -3,8 +3,7 @@ node_modules/
 package-lock.json
 yarn.lock
 
-# Build output
-dist/
+# Build output (dist/ is committed so GitHub/npm consumers can require() without a local build)
 build/
 *.tsbuildinfo
 

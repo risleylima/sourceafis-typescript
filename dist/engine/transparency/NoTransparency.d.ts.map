@@ -1,0 +1,1 @@
+{"version":3,"file":"NoTransparency.d.ts","sourceRoot":"","sources":["../../../src/engine/transparency/NoTransparency.ts"],"names":[],"mappings":"AAGA,OAAO,EAAE,gBAAgB,EAAE,MAAM,oBAAoB,CAAC;AAoBtD,qBAAa,cAAc;IACzB,OAAO,CAAC,MAAM,CAAC,KAAK,CAAmB;IAEvC,MAAM,KAAK,IAAI,IAAI,gBAAgB,CAOlC;CACF"}

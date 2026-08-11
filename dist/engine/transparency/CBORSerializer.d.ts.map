@@ -1,0 +1,1 @@
+{"version":3,"file":"CBORSerializer.d.ts","sourceRoot":"","sources":["../../../src/engine/transparency/CBORSerializer.ts"],"names":[],"mappings":"AAOA,qBAAa,cAAc;IAKzB,MAAM,CAAC,SAAS,CAAC,IAAI,EAAE,GAAG,GAAG,MAAM;IAanC,MAAM,CAAC,WAAW,CAAC,MAAM,EAAE,MAAM,GAAG,GAAG;IAYvC,MAAM,CAAC,YAAY,CAAC,IAAI,EAAE,GAAG,GAAG,OAAO;CAQxC"}

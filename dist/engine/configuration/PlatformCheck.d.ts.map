@@ -1,0 +1,1 @@
+{"version":3,"file":"PlatformCheck.d.ts","sourceRoot":"","sources":["../../../src/engine/configuration/PlatformCheck.ts"],"names":[],"mappings":"AAKA,qBAAa,aAAa;IACxB,OAAO,CAAC,MAAM,CAAC,WAAW;IAoB1B,MAAM,CAAC,GAAG,IAAI,IAAI;IAKlB,MAAM,CAAC,QAAQ,CAAC,QAAQ,EAAE,MAAM,GAAG,MAAM;IAezC,MAAM,CAAC,SAAS,CAAC,IAAI,EAAE,MAAM,GAAG,OAAO;CAQxC"}

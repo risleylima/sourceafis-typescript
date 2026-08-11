@@ -1,0 +1,1 @@
+{"version":3,"file":"RootEnumerator.d.ts","sourceRoot":"","sources":["../../../src/engine/matcher/RootEnumerator.ts"],"names":[],"mappings":"AAGA,OAAO,EAAE,cAAc,EAAE,MAAM,6BAA6B,CAAC;AAG7D,OAAO,EAAE,QAAQ,EAAE,MAAM,YAAY,CAAC;AACtC,OAAO,EAAE,KAAK,EAAE,MAAM,SAAS,CAAC;AAEhC,qBAAa,cAAc;IACzB,MAAM,CAAC,SAAS,CAAC,KAAK,EAAE,KAAK,EAAE,SAAS,EAAE,cAAc,EAAE,KAAK,EAAE,QAAQ,GAAG,IAAI;CA6CjF"}

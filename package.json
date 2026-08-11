@@ -4,6 +4,12 @@
   "description": "SourceAFIS para TypeScript - Motor de reconhecimento de impressões digitais",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "build": "tsc && mkdir -p dist/engine/images/wsq && cp src/engine/images/wsq/*.cjs dist/engine/images/wsq/",
     "watch": "tsc --watch",
@@ -12,6 +18,7 @@
     "test:coverage": "jest --coverage",
     "clean": "rm -rf dist coverage",
     "lint": "tsc --noEmit",
+    "prepare": "node -e \"require('fs').existsSync('dist/index.js') || require('child_process').execSync('npm run build',{stdio:'inherit'})\"",
     "prepublishOnly": "npm run clean && npm run build && npm test"
   },
   "keywords": [
@@ -25,12 +32,12 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/risley/sourceafis-typescript.git"
+    "url": "https://github.com/risleylima/sourceafis-typescript.git"
   },
   "bugs": {
-    "url": "https://github.com/risley/sourceafis-typescript/issues"
+    "url": "https://github.com/risleylima/sourceafis-typescript/issues"
   },
-  "homepage": "https://github.com/risley/sourceafis-typescript#readme",
+  "homepage": "https://github.com/risleylima/sourceafis-typescript#readme",
   "engines": {
     "node": ">=18.0.0",
     "npm": ">=9.0.0"
