@@ -73,9 +73,10 @@ export class IntRect {
   }
   
   center(): IntPoint {
+    // Java uses integer division (truncates toward zero)
     return new IntPoint(
-      (this.right() + this.left()) / 2,
-      (this.top() + this.bottom()) / 2
+      Math.trunc((this.right() + this.left()) / 2),
+      Math.trunc((this.top() + this.bottom()) / 2)
     );
   }
   
